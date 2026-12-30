@@ -4,33 +4,38 @@ Only write and save on Neovim (or Vim). You can post an event to Nostr!
 
 ## Preparation
 
+Start nostr-client-backend with its own `relays.txt`. Nost signs kind 1 events
+locally and sends the signed JSON to `http://127.0.0.1:3000/events`.
+The signing key stays in Nost. Nost ignores any existing `config/relays.txt`.
+
 ```sh
 nvim config/nsec.txt # Input nsec1...
 chmod 600 config/nsec.txt
-
-nvim config/relays.txt # Input relay URLs
-# Example
-<<EOF
-wss://nostr.example.com
-wss://another-relay.example.com
-# wss://invalid-relay.example.com
-# The line starting with # is ignored.
-wss://third-relay.example.com
-EOF
-
-docker container run -d --restart=always \
--v $PWD/config:/workspace/config:ro \
--v $PWD/data:/workspace/data \
--u $UID \
--e RUST_LOG=info \
-kaosf/nost:latest
-
-nvim data/content.txt
+RUST_LOG=info cargo run --locked
 ```
 
-Edit and `:w` to publish an event of kind 1.
+To change the endpoint, set `NOST_BACKEND_URL` or pass
+`--backend-url http://backend:3000/events`. The command-line option takes precedence.
 
-The container detects your `WatchMask::MODIFY` event of `data/content.txt`, and post it to Nostr.
+In another terminal, edit `data/content.txt` and save with `:w`.
+Nost watches for CLOSE_WRITE and skips empty or unchanged posts.
+It records the last successful post only when the backend confirms at least
+one relay accepted the event. Save again to retry after an error.
+A timeout leaves delivery uncertain, so a retry may create a duplicate.
+
+## Docker on Linux
+
+For a backend listening on the host's loopback interface, use host networking.
+
+```sh
+docker build -t nost:local .
+docker container run -d --name nost --restart=always --network=host \
+-v "$PWD/config:/workspace/config:ro" \
+-v "$PWD/data:/workspace/data" \
+-u "$UID" \
+-e RUST_LOG=info \
+nost:local
+```
 
 ## My Vim script example
 
@@ -67,10 +72,6 @@ vim.keymap.set("n", "sn", nost, { silent = true })
 ## Log viewer
 
 ```sh
-# Version 1 style
-docker run -d ... --name nost kaosf/nost:latest
-# Run with --name option.
-
 docker logs -f nost
 ```
 
