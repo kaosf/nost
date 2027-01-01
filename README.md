@@ -18,7 +18,13 @@ To change the endpoint, set `NOST_BACKEND_URL` or pass
 `--backend-url http://backend:3000/events`. The command-line option takes precedence.
 
 In another terminal, edit `data/content.txt` and save with `:w`.
-Nost watches for CLOSE_WRITE and skips empty or unchanged posts.
+Nost handles both direct writes (CLOSE_WRITE) and atomic replacements (MOVED_TO).
+Use a regular UTF-8 file of at most 1 MiB. Symlinks are rejected.
+Nost trims surrounding whitespace before comparing and posting, and skips
+empty notes. It reads the last confirmed note from `.content-before.txt`
+at startup and replaces that file atomically after successful posts.
+If saving history fails, duplicate suppression lasts only until restart.
+Backend response bodies are limited to 1 MiB.
 It records the last successful post only when the backend confirms at least
 one relay accepted the event. Save again to retry after an error.
 A timeout leaves delivery uncertain, so a retry may create a duplicate.

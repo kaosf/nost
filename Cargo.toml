@@ -6,11 +6,18 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-clap = { version = "4.5.4", features = ["derive", "env"] }
-env_logger = "0.10.0"
-file_diff = "1.0.0"
-inotify = "0.10.2"
+clap = { version = "4.5.4", default-features = false, features = ["std", "derive", "env", "help", "usage", "error-context"] }
+env_logger = { version = "0.10", default-features = false, features = ["humantime", "auto-color"] }
+inotify = { version = "0.10.2", default-features = false }
+libc = "0.2"
 log = "0.4.20"
 nostr = { version = "0.24.0", default-features = false, features = ["std"] }
-reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+serde_json = "1"
 serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+strip = true
+lto = "thin"
+opt-level = "s"

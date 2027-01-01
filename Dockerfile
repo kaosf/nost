@@ -2,7 +2,7 @@ FROM rust:1-bookworm AS builder
 WORKDIR /workspace/
 COPY ["Cargo.toml", "Cargo.lock", "/workspace/"]
 COPY ["src/", "/workspace/src/"]
-RUN cargo build --release
+RUN cargo build --release --locked
 
 FROM gcr.io/distroless/base
 COPY --from=builder ["/lib/x86_64-linux-gnu/libgcc_s.so.1", "/lib/x86_64-linux-gnu/libgcc_s.so.1"]

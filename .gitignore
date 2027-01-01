@@ -2,6 +2,7 @@
 /config/nsec.txt
 /data/.content-before.txt
 /data/.content-current.txt
+/data/.content-*.tmp
 /data/content.txt
 
 
